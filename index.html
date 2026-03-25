@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GitHub Insight Explorer</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="styles.css" />
+  
+  <!-- Feather Icons for lightweight SVGs -->
+  <script src="https://unpkg.com/feather-icons"></script>
+</head>
+<body>
+
+  <!-- Background Gradients -->
+  <div class="bg-shape bg-shape-1"></div>
+  <div class="bg-shape bg-shape-2"></div>
+
+  <div class="app-container">
+    <!-- Top Bar actions -->
+    <div class="top-nav" style="display:flex; justify-content:flex-end; margin-bottom: -2rem; position:relative; z-index:10;">
+      <button id="settings-btn" class="btn-icon" aria-label="Settings" style="background: rgba(15,23,42,0.4); border:1px solid var(--glass-border);">
+        <i data-feather="settings"></i>
+      </button>
+    </div>
+
+    <header class="header">
+      <div class="logo">
+        <i data-feather="github"></i>
+        <h1>Insight Explorer</h1>
+      </div>
+      <p class="subtitle">AI-powered insights for GitHub repositories.</p>
+    </header>
+
+    <main class="main-content">
+      <!-- Search Section -->
+      <section class="search-section glass-panel">
+        <form id="search-form" class="search-form">
+          <div class="input-wrapper">
+            <i data-feather="search" class="search-icon"></i>
+            <input 
+              type="text" 
+              id="search-input" 
+              placeholder="Enter GitHub username or repository URL..." 
+              autocomplete="off"
+            />
+          </div>
+          <button type="submit" class="btn-primary">
+            <span>Analyze</span>
+            <div class="spinner hidden" id="search-spinner"></div>
+          </button>
+        </form>
+        <div id="error-message" class="error-message hidden">
+          <i data-feather="alert-circle"></i>
+          <span id="error-text">Invalid input. Please try again.</span>
+        </div>
+      </section>
+
+      <!-- Welcome State -->
+      <div id="welcome-state" class="empty-state">
+        <img src="https://illustrations.popsy.co/amber/developer.svg" alt="Welcome Illustration" class="empty-state-img"/>
+        <h2>Ready to Explore</h2>
+        <p>Enter a username or repository link above to uncover deep insights, most used languages, and more.</p>
+      </div>
+
+      <!-- Results Section (Hidden initially) -->
+      <div id="results-container" class="results-container hidden">
+        
+        <!-- ========================= -->
+        <!-- MODE 1: USER PROFILE VIEW -->
+        <!-- ========================= -->
+        <div id="user-view" class="view-section">
+          <!-- Profile / Repo Header -->
+          <section id="profile-section" class="profile-section glass-panel">
+          <div class="profile-header">
+            <img id="profile-avatar" src="" alt="Avatar" class="avatar hidden" />
+            <div class="profile-info">
+              <h2 id="profile-name">Username</h2>
+              <a id="profile-link" href="#" target="_blank" class="profile-link">@username</a>
+              <p id="profile-bio" class="profile-bio">Bio goes here</p>
+            </div>
+          </div>
+          <div class="profile-stats">
+             <div class="stat-item">
+               <span class="stat-value" id="stat-repos">0</span>
+               <span class="stat-label">Repositories</span>
+             </div>
+             <div class="stat-item">
+              <span class="stat-value" id="stat-followers">0</span>
+              <span class="stat-label">Followers</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value" id="stat-following">0</span>
+              <span class="stat-label">Following</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="dashboard-grid">
+          <!-- Insights Panel -->
+          <section class="insights-section glass-panel">
+            <h3 class="section-title"><i data-feather="zap"></i> AI Insights</h3>
+            <div class="insights-grid">
+              <div class="insight-card">
+                <div class="insight-icon language-icon"><i data-feather="code"></i></div>
+                <div class="insight-data">
+                  <span class="insight-label">Top Language</span>
+                  <strong class="insight-value highlight-gradient" id="insight-language">...</strong>
+                </div>
+              </div>
+              <div class="insight-card">
+                <div class="insight-icon star-icon"><i data-feather="star"></i></div>
+                <div class="insight-data">
+                  <span class="insight-label">Most Starred Repo</span>
+                  <strong class="insight-value" id="insight-starred-repo">...</strong>
+                </div>
+              </div>
+              <div class="insight-card">
+                <div class="insight-icon activity-icon"><i data-feather="activity"></i></div>
+                <div class="insight-data">
+                  <span class="insight-label">Activity Level</span>
+                  <strong class="insight-value" id="insight-activity">...</strong>
+                </div>
+              </div>
+              <div class="insight-card">
+                <div class="insight-icon git-icon"><i data-feather="git-branch"></i></div>
+                <div class="insight-data">
+                  <span class="insight-label">Total Stars & Forks</span>
+                  <strong class="insight-value" id="insight-totals">...</strong>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Q&A Chat Window -->
+          <section class="qa-section glass-panel">
+            <h3 class="section-title"><i data-feather="message-square"></i> Ask Insights</h3>
+            <div class="chat-window" id="chat-window">
+              <div class="chat-message bot">
+                <div class="msg-avatar"><i data-feather="cpu"></i></div>
+                <div class="msg-bubble">Hello! Ask me about the data, like "Which repo has the most stars?" or "What's the main language?"</div>
+              </div>
+            </div>
+            <form id="chat-form" class="chat-form">
+              <input type="text" id="chat-input" placeholder="Ask a question..." autocomplete="off"/>
+              <button type="submit" class="btn-icon" aria-label="Send message">
+                <i data-feather="send"></i>
+              </button>
+            </form>
+          </section>
+        </div>
+
+        <!-- Repositories Grid -->
+        <section class="repos-section">
+          <div class="repos-header">
+            <h3>Repositories</h3>
+            <div class="view-toggles">
+              <span id="repo-count-label">Showing top 100</span>
+            </div>
+          </div>
+          <div id="repos-grid" class="repos-grid">
+            <!-- Repo cards injected via JS -->
+          </div>
+        </section>
+        </div> <!-- End User View -->
+
+        <!-- ========================= -->
+        <!-- MODE 2: SINGLE REPO VIEW  -->
+        <!-- ========================= -->
+        <div id="repo-view" class="view-section hidden">
+          <!-- Repo Header -->
+          <section class="profile-section glass-panel" style="margin-bottom: 2rem;">
+            <div class="profile-header">
+              <img id="repo-owner-avatar" src="" alt="Avatar" class="avatar hidden" />
+              <div class="profile-info">
+                <h2 id="single-repo-name">Repo Name</h2>
+                <a id="single-repo-link" href="#" target="_blank" class="profile-link">owner/repo</a>
+                <p id="single-repo-desc" class="profile-bio">Description goes here</p>
+              </div>
+            </div>
+            <div class="profile-stats">
+               <div class="stat-item">
+                 <span class="stat-value" id="repo-stat-stars">0</span>
+                 <span class="stat-label">Stars</span>
+               </div>
+               <div class="stat-item">
+                <span class="stat-value" id="repo-stat-forks">0</span>
+                <span class="stat-label">Forks</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-value" id="repo-stat-watchers">0</span>
+                <span class="stat-label">Watchers</span>
+              </div>
+            </div>
+          </section>
+          
+          <div class="dashboard-grid">
+            <!-- Deep Insights Panel -->
+            <section class="insights-section glass-panel">
+              <h3 class="section-title"><i data-feather="zap"></i> Repository Insights</h3>
+              <div class="insights-grid">
+                <div class="insight-card">
+                  <div class="insight-icon language-icon"><i data-feather="code"></i></div>
+                  <div class="insight-data">
+                    <span class="insight-label">Primary Language</span>
+                    <strong class="insight-value highlight-gradient" id="repo-insight-lang">...</strong>
+                  </div>
+                </div>
+                <div class="insight-card">
+                  <div class="insight-icon star-icon"><i data-feather="alert-circle"></i></div>
+                  <div class="insight-data">
+                    <span class="insight-label">Open Issues</span>
+                    <strong class="insight-value" id="repo-insight-issues">...</strong>
+                  </div>
+                </div>
+                <div class="insight-card">
+                  <div class="insight-icon activity-icon"><i data-feather="activity"></i></div>
+                  <div class="insight-data">
+                    <span class="insight-label">Last Updated</span>
+                    <strong class="insight-value" id="repo-insight-updated">...</strong>
+                  </div>
+                </div>
+                <div class="insight-card">
+                  <div class="insight-icon git-icon"><i data-feather="file-text"></i></div>
+                  <div class="insight-data">
+                    <span class="insight-label">License</span>
+                    <strong class="insight-value" id="repo-insight-license">...</strong>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Repo Topics -->
+              <div class="repo-topics" id="repo-topics-container" style="margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                <!-- Topics injected here -->
+              </div>
+            </section>
+            
+            <!-- Q&A Section reuse or clone -->
+            <section class="qa-section glass-panel">
+              <h3 class="section-title"><i data-feather="message-square"></i> Ask Insights</h3>
+              <div class="chat-window" id="repo-chat-window">
+                <div class="chat-message bot">
+                  <div class="msg-avatar"><i data-feather="cpu"></i></div>
+                  <div class="msg-bubble">Hello! Ask me about this repository, like "How many open issues?" or "What language is it written in?"</div>
+                </div>
+              </div>
+              <form id="repo-chat-form" class="chat-form">
+                <input type="text" id="repo-chat-input" placeholder="Ask a question..." autocomplete="off"/>
+                <button type="submit" class="btn-icon" aria-label="Send message">
+                  <i data-feather="send"></i>
+                </button>
+              </form>
+            </section>
+          </div>
+        </div> <!-- End Repo View -->
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal-content glass-panel">
+      <div class="modal-header">
+        <h2><i data-feather="cpu"></i> AI Configuration</h2>
+        <button id="close-modal" class="btn-icon" style="background:transparent; border:none;"><i data-feather="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom:1rem; color:var(--text-muted); font-size:0.95rem; line-height:1.5;">
+          Unlock true AI Deep Insights by connecting Google Gemini! Enter your free <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--accent-primary); text-decoration:underline;">Gemini API Key</a>. <br/><br/>
+          <em>Your key is stored securely and entirely locally in your browser cache.</em>
+        </p>
+        <div class="input-wrapper" style="margin-bottom:1.5rem;">
+          <i data-feather="key" class="search-icon"></i>
+          <input type="password" id="api-key-input" placeholder="Paste Gemini API Key here..." autocomplete="off" style="width:100%; padding: 0.8rem 1rem 0.8rem 2.8rem; background:rgba(15,23,42,0.6); border:1px solid var(--glass-border); border-radius:8px; color:white;"/>
+        </div>
+        <button id="save-key-btn" class="btn-primary" style="width:100%; border-radius:8px; justify-content:center;">Save Configuration</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    feather.replace();
+  </script>
+</body>
+</html>
